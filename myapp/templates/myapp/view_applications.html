@@ -1,0 +1,83 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Applications for {{ job.title }} - ATS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Applications for: {{ job.title }}</h2>
+
+<div class="mb-4">
+    <a href="{% url 'recruiter_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Filter by Status</h5>
+        <div class="btn-group" role="group">
+            <a href="{% url 'view_applications' job.id %}" 
+               class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                All ({{ applications.count }})
+            </a>
+            {% for status_code, status_name in status_choices %}
+                <a href="?status={{ status_code }}" 
+                   class="btn btn-sm {% if current_status == status_code %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    {{ status_name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if applications %}
+    <div class="row">
+        {% for application in applications %}
+            <div class="col-md-12 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="card-title">{{ application.full_name }}</h5>
+                                <p class="card-text">
+                                    <strong>Email:</strong> {{ application.email }}<br>
+                                    <strong>Contact:</strong> {{ application.contact }}<br>
+                                    <strong>Applied:</strong> {{ application.applied_at|date:"F d, Y" }}
+                                </p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="card-text">
+                                    <strong>Documents:</strong><br>
+                                    <a href="{{ application.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        View Resume
+                                    </a>
+                                    {% if application.cover_letter %}
+                                        <a href="{{ application.cover_letter.url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-1">
+                                            View Cover Letter
+                                        </a>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-3">
+                                <form method="post" action="{% url 'update_application_status' application.id %}">
+                                    {% csrf_token %}
+                                    <label class="form-label"><strong>Status:</strong></label>
+                                    <select name="status" class="form-select form-select-sm mb-2" onchange="this.form.submit()">
+                                        {% for status_code, status_name in status_choices %}
+                                            <option value="{{ status_code }}" {% if application.status == status_code %}selected{% endif %}>
+                                                {{ status_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                                <small class="text-muted">Updated: {{ application.updated_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        No applications found {% if current_status %}with this status{% endif %}.
+    </div>
+{% endif %}
+{% endblock %}

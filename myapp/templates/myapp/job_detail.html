@@ -1,0 +1,65 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}{{ job.title }} - ATS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">{{ job.title }}</h2>
+                <h5 class="card-subtitle mb-3 text-muted">{{ job.location }} • {{ job.job_type }}</h5>
+                
+                <hr>
+                
+                <h5>Job Description</h5>
+                <p class="card-text" style="white-space: pre-line;">{{ job.description }}</p>
+
+                {% if job.required_skills %}
+                <hr>
+                <h5>Required Skills</h5>
+                <p class="card-text" style="white-space: pre-line;">{{ job.required_skills }}</p>
+                {% endif %}
+                
+                <hr>
+                
+                <p class="text-muted">
+                    <strong>Posted:</strong> {{ job.created_at|date:"F d, Y" }}<br>
+                    <strong>Posted by:</strong> {{ job.posted_by.get_full_name|default:job.posted_by.username }}
+                </p>
+                
+                {% if user.is_authenticated %}
+                    {% if has_applied %}
+                        <div class="alert alert-success">
+                            You have already applied for this job. Check your <a href="{% url 'my_applications' %}">applications</a> for status updates.
+                        </div>
+                    {% else %}
+                        <a href="{% url 'apply_job' job.id %}" class="btn btn-primary btn-lg">Apply Now</a>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        Please <a href="{% url 'login' %}">login</a> to apply for this job.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Quick Info</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Location:</strong> {{ job.location }}</li>
+                    <li><strong>Type:</strong> {{ job.job_type }}</li>
+                    <li><strong>Posted:</strong> {{ job.created_at|timesince }} ago</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'job_list' %}" class="btn btn-secondary">Back to Jobs</a>
+</div>
+{% endblock %}

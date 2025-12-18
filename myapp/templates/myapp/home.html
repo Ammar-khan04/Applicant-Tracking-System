@@ -1,0 +1,44 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Home - ATS{% endblock %}
+
+{% block content %}
+<div class="text-center my-5">
+    <h1 class="display-4">Welcome to Applicant Tracking System</h1>
+    <p class="lead">Find your dream job or hire the best talent</p>
+    
+    <div class="mt-5">
+        <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg mx-2">Browse Jobs</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg mx-2">Get Started</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h3>For Job Seekers</h3>
+                <ul>
+                    <li>Browse available job openings</li>
+                    <li>Submit applications with resume and cover letter</li>
+                    <li>Track your application status in real-time</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h3>For Recruiters</h3>
+                <ul>
+                    <li>Post and manage job openings</li>
+                    <li>Review applications from candidates</li>
+                    <li>Update application status through hiring stages</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

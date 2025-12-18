@@ -1,0 +1,83 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Applications Dashboard - ATS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">All Applications</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Filter by Job</label>
+                <select name="job" class="form-select">
+                    <option value="">All Jobs</option>
+                    {% for job in jobs %}
+                        <option value="{{ job.id }}" {% if selected_job|stringformat:'s' == job.id|stringformat:'s' %}selected{% endif %}>
+                            {{ job.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Filter by Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for code, name in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if applications %}
+    <div class="row">
+        {% for application in applications %}
+            <div class="col-md-12 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5 class="card-title mb-1">{{ application.full_name }}</h5>
+                                <p class="mb-1">{{ application.email }} | {{ application.contact }}</p>
+                                <p class="text-muted mb-0">Applied: {{ application.applied_at|date:"M d, Y" }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Job:</strong> {{ application.job.title }}</p>
+                                <p class="mb-1"><strong>Location:</strong> {{ application.job.location }}</p>
+                                <p class="mb-0"><strong>Type:</strong> {{ application.job.job_type }}</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <form method="post" action="{% url 'update_application_status' application.id %}">
+                                    {% csrf_token %}
+                                    <label class="form-label"><strong>Status</strong></label>
+                                    <select name="status" class="form-select form-select-sm mb-2" onchange="this.form.submit()">
+                                        {% for status_code, status_name in status_choices %}
+                                            <option value="{{ status_code }}" {% if application.status == status_code %}selected{% endif %}>
+                                                {{ status_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                                <div class="d-flex flex-column gap-1">
+                                    <a href="{{ application.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Resume</a>
+                                    {% if application.cover_letter %}
+                                    <a href="{{ application.cover_letter.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Cover Letter</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">No applications found for the selected filters.</div>
+{% endif %}
+{% endblock %}
